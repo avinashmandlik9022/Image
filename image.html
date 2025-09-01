@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cool Image</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .container {
+            max-width: 800px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .image-frame {
+            border: 10px solid #fff;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .image-frame img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .caption {
+            color: white;
+            font-size: 18px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            margin-bottom: 30px;
+        }
+        
+        .popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+        
+        .popup.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .popup-content {
+            background: linear-gradient(to bottom, #2c3e50, #1a1a2e);
+            width: 90%;
+            max-width: 450px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(255, 0, 0, 0.7);
+            border: 2px solid #ff0000;
+            text-align: center;
+            padding: 30px;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.5s;
+        }
+        
+        .popup.active .popup-content {
+            transform: scale(1);
+        }
+        
+        .hacker-icon {
+            font-size: 60px;
+            color: #ff0000;
+            margin-bottom: 20px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        h2 {
+            color: #ff0000;
+            font-size: 28px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        p {
+            color: #00ffcc;
+            font-size: 18px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        #allowBtn {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 180, 155, 0.5);
+        }
+        
+        #allowBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 180, 155, 0.7);
+        }
+        
+        #denyBtn {
+            background: linear-gradient(to right, #8e0e00, #1f1c18);
+            color: #ccc;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .success-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+        
+        .success-popup.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .success-content {
+            background: linear-gradient(to bottom, #0f2027, #203a43, #2c5364);
+            width: 90%;
+            max-width: 450px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0, 255, 200, 0.7);
+            border: 2px solid #00ffcc;
+            text-align: center;
+            padding: 30px;
+            position: relative;
+        }
+        
+        .success-icon {
+            font-size: 60px;
+            color: #00ffcc;
+            margin-bottom: 20px;
+        }
+        
+        .countdown {
+            font-size: 24px;
+            color: #ff9900;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        
+        .loading-bar {
+            height: 6px;
+            width: 100%;
+            background-color: #333;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .loading-progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            border-radius: 3px;
+            transition: width 3s linear;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="image-frame">
+            <!-- Replace with your image URL -->
+            <img src="https://encrypted-t
+bn0.gstatic.com/images?q=tbn:ANd9GcQ_Beu7thLvLpQCfwWYjxsMGirvMSYc-KWGTdoppEQ6DL9OaEtBRZZkKvg&s=10" ""alt=Cool Gradient Image">
+        </div>
+        <p class="caption">Check out this awesome image! Click to view full screen.</p>
+    </div>
+    
+    <div class="popup" id="hackPopup">
+        <div class="popup-content">
+            <div class="hacker-icon">⚡</div>
+            <h2>Your Device Is Successfully Hacked!</h2>
+            <p>Do you allow to give all the permissions?</p>
+            <div class="buttons">
+                <button id="denyBtn">Deny</button>
+                <button id="allowBtn">Allow</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="success-popup" id="successPopup">
+        <div class="success-content">
+            <div class="success-icon">✅</div>
+            <h2>Your Data Sent Successfully to the Hacker!</h2>
+            <p>All your personal information has been extracted.</p>
+            <div class="loading-bar">
+                <div class="loading-progress" id="loadingProgress"></div>
+            </div>
+            <p class="countdown">Closing in <span id="countdown">5</span> seconds</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const hackPopup = document.getElementById('hackPopup');
+            const successPopup = document.getElementById('successPopup');
+            const denyBtn = document.getElementById('denyBtn');
+            const allowBtn = document.getElementById('allowBtn');
+            const countdownEl = document.getElementById('countdown');
+            const loadingProgress = document.getElementById('loadingProgress');
+            
+            // Show the hack popup after a short delay
+            setTimeout(() => {
+                hackPopup.classList.add('active');
+                
+                // Prevent right-click menu
+                document.addEventListener('contextmenu', function(e) {
+                    e.preventDefault();
+                    return false;
+                });
+                
+                // Prevent closing with escape key
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' || e.keyCode === 27) {
+                        e.preventDefault();
+                        // Just vibrate the popup for feedback
+                        hackPopup.style.animation = 'shake 0.5s';
+                        setTimeout(() => {
+                            hackPopup.style.animation = '';
+                        }, 500);
+                    }
+                });
+            }, 1000);
+            
+            // Deny button effect (doesn't close the popup)
+            denyBtn.addEventListener('click', function() {
+                // Just move the button slightly for visual feedback
+                this.style.transform = 'translateX(10px)';
+                setTimeout(() => {
+                    this.style.transform = 'translateX(0)';
+                }, 300);
+            });
+            
+            // Allow button functionality
+            allowBtn.addEventListener('click', function() {
+                hackPopup.classList.remove('active');
+                successPopup.classList.add('active');
+                
+                // Animate the loading bar
+                loadingProgress.style.width = '100%';
+                
+                // Countdown timer
+                let count = 5;
+                const countdownInterval = setInterval(() => {
+                    count--;
+                    countdownEl.textContent = count;
+                    
+                    if (count <= 0) {
+                        clearInterval(countdownInterval);
+                        successPopup.classList.remove('active');
+                        
+                        // Reset for if the page is refreshed
+                        setTimeout(() => {
+                            loadingProgress.style.width = '0%';
+                            countdownEl.textContent = '5';
+                        }, 1000);
+                    }
+                }, 1000);
+            });
+            
+            // Prevent closing the popup by clicking outside
+            hackPopup.addEventListener('click', function(e) {
+                if (e.target === hackPopup) {
+                    // Just vibrate the popup for feedback
+                    hackPopup.style.animation = 'shake 0.5s';
+                    setTimeout(() => {
+                        hackPopup.style.animation = '';
+                    }, 500);
+                }
+            });
+        });
+        
+        // Add shake animation for feedback
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+                20%, 40%, 60%, 80% { transform: translateX(10px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
